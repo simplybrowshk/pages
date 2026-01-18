@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="zh-TW" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simply Brows</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .main-wrapper {
+      height: 100%;
+      overflow-y: auto;
+      width: 100%;
+    }
+
+    .tab-button {
+      transition: all 0.3s ease;
+      position: relative;
+      padding-bottom: 10px;
+      letter-spacing: 2.5px;
+    }
+
+    .tab-button::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 2px;
+      background: #d4a5a5;
+      transition: width 0.3s ease;
+    }
+
+    .tab-button.active::after {
+      width: 100%;
+    }
+
+    .tab-button.active {
+      color: #7d6b6b !important;
+      font-weight: 700 !important;
+    }
+
+    .page-content {
+      display: none;
+      animation: fadeIn 0.4s ease-in;
+    }
+
+    .page-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .social-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .social-icon:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .accent-bar {
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, #d4a5a5 50%, transparent 100%);
+      margin: 0 auto;
+    }
+
+    .founder-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #faf5f5 0%, #f5ebe6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .founder-avatar:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    @media (max-width: 640px) {
+      .founder-layout {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+      }
+      
+      .founder-layout > div:last-child {
+        align-items: center !important;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="main-wrapper" style="background: linear-gradient(135deg, #faf8f6 0%, #f5ebe6 100%);"><!-- Header -->
+   <header style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); position: sticky; top: 0; z-index: 100;">
+    <div style="max-width: 700px; margin: 0 auto; padding: 28px 24px 20px;">
+     <div style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+      <div style="display: flex; gap: 12px;"><a href="https://instagram.com/simplybrowshk" target="_blank" rel="noopener noreferrer" class="social-icon">
+        <svg width="24" height="24" viewbox="0 0 24 24" fill="#d4a5a5"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+        </svg></a> <a href="https://wa.me/85263665912" target="_blank" rel="noopener noreferrer" class="social-icon">
+        <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="#d4a5a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg></a>
+      </div>
+      <h1 style="font-size: 32px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 6px;">SIMPLY BROWS</h1>
+      <div class="accent-bar"></div>
+      <p style="font-size: 13px; color: #a68a8a; margin: 0; text-align: center; letter-spacing: 3px; font-weight: 400;">香港半永久工作室｜專業一對一眉型設計</p>
+     </div>
+    </div>
+    <nav style="border-top: 1px solid rgba(212, 165, 165, 0.15); overflow-x: auto;">
+     <div style="max-width: 700px; margin: 0 auto; display: flex; gap: 8px; padding: 0 24px;"><button class="tab-button active" data-page="brand" style="padding: 16px 12px; background: none; border: none; cursor: pointer; color: #a68a8a; font-size: 14px; white-space: nowrap; font-weight: 400;">品牌介紹</button> <button class="tab-button" data-page="booking" style="padding: 16px 12px; background: none; border: none; cursor: pointer; color: #a68a8a; font-size: 14px; white-space: nowrap; font-weight: 400;">預約須知</button> <button class="tab-button" data-page="courses" style="padding: 16px 12px; background: none; border: none; cursor: pointer; color: #a68a8a; font-size: 14px; white-space: nowrap; font-weight: 400;">課程介紹</button> <button class="tab-button" data-page="semipermanent" style="padding: 16px 12px; background: none; border: none; cursor: pointer; color: #a68a8a; font-size: 14px; white-space: nowrap; font-weight: 400;">半永久項目</button> <button class="tab-button" data-page="removal" style="padding: 16px 12px; background: none; border: none; cursor: pointer; color: #a68a8a; font-size: 14px; white-space: nowrap; font-weight: 400;">無創除色</button> <button class="tab-button" data-page="lip" style="padding: 16px 12px; background: none; border: none; cursor: pointer; color: #a68a8a; font-size: 14px; white-space: nowrap; font-weight: 400;">唇色還原</button> <button class="tab-button" data-page="lashes" style="padding: 16px 12px; background: none; border: none; cursor: pointer; color: #a68a8a; font-size: 14px; white-space: nowrap; font-weight: 400;">角蛋白美睫</button> <button class="tab-button" data-page="about" style="padding: 16px 12px; background: none; border: none; cursor: pointer; color: #a68a8a; font-size: 14px; white-space: nowrap; font-weight: 400;">關於我們</button>
+     </div>
+    </nav>
+   </header>
+   <main style="max-width: 700px; margin: 0 auto; padding: 40px 24px 60px;"><!-- Brand Page -->
+    <div id="brand" class="page-content active"><!-- 品牌理念 -->
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">品牌理念</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div>
+       <p style="color: #a68a8a; line-height: 1.9; font-size: 15px; margin: 0 0 16px 0;">Simply Brows 專注於半永久化妝藝術，致力於為每一位客人打造最自然、最適合的妝容。我們深信，真正的美麗不是千篇一律的模板，而是每個人獨特氣質的展現。</p>
+       <p style="color: #a68a8a; line-height: 1.9; font-size: 15px; margin: 0;">品牌成立於 2020 年，堅持「簡約即自然、精緻」的理念，為香港女性提供專業的半永久化妝服務。我們堅持採用高品質的進口色料與工具，運用精湛的技術與手法，確保每一項服務都能達到最佳效果。</p>
+      </div>
+     </div><!-- 服務特色 -->
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">服務特色</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 20px;">
+       <div style="padding: 24px 24px 24px 28px; background: #fafafa; border-radius: 12px; border-left: 3px solid #d4a5a5;">
+        <h3 style="font-size: 17px; font-weight: 500; color: #8b6b6b; margin: 0 0 10px 0; letter-spacing: 1px;">一對一專業設計</h3>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">每位客人都有獨立的私密空間與充足的諮詢時間，我們會根據您的臉型、膚色、化妝習慣，量身打造最適合您的眉型方案，確保每一個細節都完美呈現。</p>
+       </div>
+       <div style="padding: 24px 24px 24px 28px; background: #fafafa; border-radius: 12px; border-left: 3px solid #d4a5a5;">
+        <h3 style="font-size: 17px; font-weight: 500; color: #8b6b6b; margin: 0 0 10px 0; letter-spacing: 1px;">安全色料與工具</h3>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">我們僅使用國際認證的安全色料，所有工具均採用一次性獨立包裝或嚴格消毒程序。您的安全與健康，是我們最重要的承諾。</p>
+       </div>
+       <div style="padding: 24px 24px 24px 28px; background: #fafafa; border-radius: 12px; border-left: 3px solid #d4a5a5;">
+        <h3 style="font-size: 17px; font-weight: 500; color: #8b6b6b; margin: 0 0 10px 0; letter-spacing: 1px;">專業認證團隊</h3>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">專業隊成員均持有國際專業紋繡資格，並定期參加國際進修課程，掌握最新的技術與美學趨勢。豐富實戰經驗讓我們能精準掌握每位客人的需求。</p>
+       </div>
+       <div style="padding: 24px 24px 24px 28px; background: #fafafa; border-radius: 12px; border-left: 3px solid #d4a5a5;">
+        <h3 style="font-size: 17px; font-weight: 500; color: #8b6b6b; margin: 0 0 10px 0; letter-spacing: 1px;">完善術後服務</h3>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">提供詳細的術後護理指引與免費補色服務，我們會持續關注您的恢復狀況，確保達到理想的效果，讓您安心無憂。</p>
+       </div>
+      </div>
+     </div><!-- 為什麼選擇我們 -->
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">為什麼選擇我們</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 16px;">
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">超過 10000+ 成功案例累積豐富經驗</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">獨立私密工作室，舒適輕鬆的環境</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">嚴格消毒流程，所有工具均一次性使用</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">透明收費，絕無隱藏費用</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">充分溝通，到滿意為止</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">提供完整術前諮詢與術後護理指導</p>
+       </div>
+      </div>
+     </div><!-- 創辦人介紹 -->
+     <div class="card">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">創辦人介紹</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div class="founder-layout" style="display: flex; gap: 28px; align-items: flex-start;"><a href="https://www.instagram.com/step.cwy?igsh=MWM4dmZ1dnN3cHJoYg==" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+        <div class="founder-avatar" style="cursor: pointer;"><img src="https://i.ibb.co/fVsWP2G9/IMG-9740.jpg" alt="Stephanie Cheng" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+        </div></a>
+       <div style="flex: 1; display: flex; flex-direction: column; gap: 20px;">
+        <div>
+         <h3 style="font-size: 20px; font-weight: 500; color: #8b6b6b; margin: 0 0 6px 0; letter-spacing: 1px;">Stephanie Cheng</h3>
+         <p style="color: #d4a5a5; font-size: 14px; margin: 0; letter-spacing: 0.5px;">Simply Brows 創辦人 · 資深半永久紋繡師</p>
+        </div>
+        <div style="padding: 20px; background: #fafafa; border-radius: 10px;">
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0 0 12px 0;">從事行業超過 8 年，擁有豐富的半永久化妝經驗。秉持著對美的執著與熱情，於 2020 年創立了 Simply Brows，希望為每位客人打造最適合的眉型設計。</p>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">深信「簡約就是美」的理念，不追求浮誇，只專注於讓每位客人展現最自然、最真實的美麗。</p>
+        </div>
+        <div>
+         <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 14px 0; letter-spacing: 1px;">專業認證與資歷</h4>
+         <div style="display: grid; gap: 10px;">
+          <div style="padding-left: 16px; border-left: 2px solid #d4a5a5;">
+           <p style="color: #a68a8a; margin: 0; font-size: 14px; line-height: 1.6;">韓國 SISA 國際美容聯合會副會長</p>
+          </div>
+          <div style="padding-left: 16px; border-left: 2px solid #d4a5a5;">
+           <p style="color: #a68a8a; margin: 0; font-size: 14px; line-height: 1.6;">韓國 IFBC 國際美容業大賽評審</p>
+          </div>
+          <div style="padding-left: 16px; border-left: 2px solid #d4a5a5;">
+           <p style="color: #a68a8a; margin: 0; font-size: 14px; line-height: 1.6;">韓國 GPF ISO Level 4 半永久導師資格</p>
+          </div>
+          <div style="padding-left: 16px; border-left: 2px solid #d4a5a5;">
+           <p style="color: #a68a8a; margin: 0; font-size: 14px; line-height: 1.6;">韓國 K-Beauty World Contest 美容比賽評審</p>
+          </div>
+          <div style="padding-left: 16px; border-left: 2px solid #d4a5a5;">
+           <p style="color: #a68a8a; margin: 0; font-size: 14px; line-height: 1.6;">韓國 IPEA Level 1 專業皮膚管理文憑</p>
+          </div>
+          <div style="padding-left: 16px; border-left: 2px solid #d4a5a5;">
+           <p style="color: #a68a8a; margin: 0; font-size: 14px; line-height: 1.6;">英國 ITEC Level 4 激光及脈衝光文憑</p>
+          </div>
+          <div style="padding-left: 16px; border-left: 2px solid #d4a5a5;">
+           <p style="color: #a68a8a; margin: 0; font-size: 14px; line-height: 1.6;">韓國 SISA｜IFBC｜K-beauty 認可培訓中心</p>
+          </div>
+          <div style="padding-left: 16px; border-left: 2px solid #d4a5a5;">
+           <p style="color: #a68a8a; margin: 0; font-size: 14px; line-height: 1.6;">韓國 GPF 授權 ISO 證書香港區考試中心</p>
+          </div>
+          <div style="padding-left: 16px; border-left: 2px solid #d4a5a5;">
+           <p style="color: #a68a8a; margin: 0; font-size: 14px; line-height: 1.6;">培訓超過 1000+ 專業紋繡師｜90% 成功投身行業</p>
+          </div>
+         </div>
+        </div>
+        <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #f5ebe6 100%); border-radius: 10px; border-left: 4px solid #d4a5a5;">
+         <p style="color: #8b6b6b; line-height: 1.8; font-size: 15px; margin: 0; font-style: italic;">"美不應該是千篇一律的模板，而是每個人獨特氣質的展現。我希望通過專業的技術，幫助每位客人找到最適合自己的風格，讓美成為一種自信的表達"</p>
+         <p style="color: #d4a5a5; font-size: 13px; margin: 12px 0 0 0; text-align: right; letter-spacing: 0.5px;">── Stephanie Cheng</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Booking Page -->
+    <div id="booking" class="page-content">
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">預約方式</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 16px;">
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">建議提前 1-2 星期預約，以便安排最適合時段</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">可透過 Instagram 訊息或 WhatsApp 聯絡預約</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">首次預約需繳付訂金 $300，訂金可用作服務費用</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">收到訂金後為您確認時段，確認即完成預約</p>
+       </div>
+      </div>
+     </div>
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">改期或取消</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 16px;">
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">如需改期或取消預約，請提前至少 24 小時通知</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">遲到超過 15 分鐘，我們可能需要重新安排您的預約</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">未經通知缺席者，可能需要支付預約費用</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">如有突發狀況或身體不適，請立即聯絡我們討論</p>
+       </div>
+      </div>
+     </div>
+     <div class="card">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">付款方式</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 16px;">
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">接受現金、Payme、FPS 轉數快、Alipay 支付寶、八達通付款</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">部分服務可能需要預先支付訂金以確保預約</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">所有價格已包含基本護理品，無額外隱藏收費</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">服務完成後即場付款，如需收據請提前告知我們</p>
+       </div>
+      </div>
+      <div style="margin-top: 32px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;"><a href="https://instagram.com/simplybrowshk" target="_blank" rel="noopener noreferrer" style="padding: 14px 28px; background: #e6c9c9; color: #8b6b6b; text-decoration: none; border-radius: 8px; font-size: 15px; font-weight: 500; letter-spacing: 1px; transition: all 0.3s ease; display: inline-block;">Instagram 查詢預約</a> <a href="https://wa.me/85263665912" target="_blank" rel="noopener noreferrer" style="padding: 14px 28px; background: #e6c9c9; color: #8b6b6b; text-decoration: none; border-radius: 8px; font-size: 15px; font-weight: 500; letter-spacing: 1px; transition: all 0.3s ease; display: inline-block;">WhatsApp 查詢預約</a>
+      </div>
+     </div>
+    </div><!-- Courses Page -->
+    <div id="courses" class="page-content">
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">半永久創業全科班</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div><!-- Image Carousel -->
+      <div style="position: relative; margin-bottom: 24px; max-width: 480px; margin-left: auto; margin-right: auto;">
+       <div id="coursesCarousel" style="width: 100%; aspect-ratio: 1/1; overflow: hidden; border-radius: 12px; position: relative; background: #f5f5f5;">
+        <div id="coursesCarouselTrack" style="display: flex; transition: transform 0.4s ease; height: 100%;"><img src="https://i.ibb.co/Y4xhLTQT/BE3-C9-DB0-E395-4-DC1-ACF8-71-A164-EA0842.png" alt="課程圖片 1" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/BH326Pcj/441-EA652-4220-432-B-93-FC-705-F4-B2-CED08.png" alt="課程圖片 2" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/qLJTGG2d/50-E45-F84-2298-40-D5-9177-42-E39-B86-CE3-C.png" alt="課程圖片 3" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/QvH95L1Q/3-FDD3-A81-FC8-A-4-D53-AF6-D-B4687-D0-AD283.png" alt="課程圖片 4" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/GfRf5k3h/367-ABDAE-0-FEE-48-AD-B35-B-70005-A3-A43-EF.png" alt="課程圖片 5" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/pB6kbKY6/91-BFB35-C-4-A87-4238-A0-D7-D6-CBCB557-A97.png" alt="課程圖片 6" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+        </div>
+       </div><!-- Navigation Buttons --> <button id="coursesPrevBtn" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.9)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)';">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#8b6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" />
+        </svg></button> <button id="coursesNextBtn" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.9)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)';">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#8b6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" />
+        </svg></button> <!-- Dots Indicator -->
+       <div id="coursesDotsContainer" style="display: flex; justify-content: center; gap: 8px; margin-top: 16px;">
+        <div class="courses-carousel-dot active" data-index="0" style="width: 8px; height: 8px; border-radius: 50%; background: #d4a5a5; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="courses-carousel-dot" data-index="1" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="courses-carousel-dot" data-index="2" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="courses-carousel-dot" data-index="3" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="courses-carousel-dot" data-index="4" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="courses-carousel-dot" data-index="5" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+       </div>
+      </div>
+      <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0; text-align: center;">全面學習半永久化妝技術，從理論到實操，助您成功創業</p>
+     </div>
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">課程重點</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 32px;"></div>
+      <div style="margin-bottom: 32px;">
+       <h3 style="font-size: 19px; font-weight: 500; color: #8b6b6b; margin: 0 0 20px 0; letter-spacing: 1px;">課程特色</h3>
+       <div style="display: grid; gap: 14px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">零基礎可報，一對一自選時間上堂</p>
+        </div>
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">理論與實操並重，確保完成課程後能操作真人</p>
+        </div>
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">涵蓋眉眼唇及角蛋白美睫完整技術</p>
+        </div>
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">提供創業輔導與行銷指導，90% 學員成功創業</p>
+        </div>
+       </div>
+      </div>
+      <div style="margin-bottom: 32px;">
+       <h3 style="font-size: 19px; font-weight: 500; color: #8b6b6b; margin: 0 0 20px 0; letter-spacing: 1px;">課程內容</h3>
+       <div style="display: grid; gap: 20px;">
+        <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px;">
+         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: #d4a5a5; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+           1
+          </div>
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">基礎理論知識</h4>
+         </div>
+         <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0 0 0 48px;">皮膚學基礎、色彩學理論、面相美學比例、衛生消毒標準流程</p>
+        </div>
+        <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px;">
+         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: #d4a5a5; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+           2
+          </div>
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">眉部技術</h4>
+         </div>
+         <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0 0 0 48px;">霧狀眉技巧、線條眉手法、眉型設計原則、顏色調配技巧、真人實操練習</p>
+        </div>
+        <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px;">
+         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: #d4a5a5; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+           3
+          </div>
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">眼部技術</h4>
+         </div>
+         <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0 0 0 48px;">美瞳線操作手法、眼型分析、眼線設計技巧、術後護理指導</p>
+        </div>
+        <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px;">
+         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: #d4a5a5; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+           4
+          </div>
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">角蛋白技術</h4>
+         </div>
+         <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0 0 0 48px;">角蛋白美睫操作手法、睫毛護理技巧、捲翹度控制、眼型分析</p>
+        </div>
+        <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px;">
+         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: #d4a5a5; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+           5
+          </div>
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">創業與營銷</h4>
+         </div>
+         <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0 0 0 48px;">客戶溝通技巧、定價策略、社交媒體推廣、工作室經營管理</p>
+        </div>
+       </div>
+      </div>
+      <div>
+       <h3 style="font-size: 19px; font-weight: 500; color: #8b6b6b; margin: 0 0 20px 0; letter-spacing: 1px;">課程資訊</h3>
+       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+        <div style="padding: 20px; background: #fafafa; border-radius: 12px; border: 1px solid #f5ebe6;">
+         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <svg width="24" height="24" viewbox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#d4a5a5" stroke-width="1.5" /> <polyline points="12 6 12 12 16 14" stroke="#d4a5a5" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <h4 style="font-size: 15px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">課程時長</h4>
+         </div>
+         <p style="color: #a68a8a; line-height: 1.6; font-size: 14px; margin: 0;">四天制（每堂 6 小時）<br>
+          八天制（每堂 3 小時）</p>
+        </div>
+        <div style="padding: 20px; background: #fafafa; border-radius: 12px; border: 1px solid #f5ebe6;">
+         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <svg width="24" height="24" viewbox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="#d4a5a5" stroke-width="1.5" /> <circle cx="9" cy="7" r="4" stroke="#d4a5a5" stroke-width="1.5" /> <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="#d4a5a5" stroke-width="1.5" />
+          </svg>
+          <h4 style="font-size: 15px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">上課方式</h4>
+         </div>
+         <p style="color: #a68a8a; line-height: 1.6; font-size: 14px; margin: 0;">一對一自選時間教學<br>
+          （可彈性安排上課時間）</p>
+        </div>
+        <div style="padding: 20px; background: #fafafa; border-radius: 12px; border: 1px solid #f5ebe6;">
+         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <svg width="24" height="24" viewbox="0 0 24 24" fill="none"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6" stroke="#d4a5a5" stroke-width="1.5" /> <path d="M9 12l2 2 4-4" stroke="#d4a5a5" stroke-width="1.5" /> <circle cx="18" cy="6" r="3" fill="#d4a5a5" />
+          </svg>
+          <h4 style="font-size: 15px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">課程包含</h4>
+         </div>
+         <p style="color: #a68a8a; line-height: 1.6; font-size: 14px; margin: 0;">全套總值 $5800 創業工具<br>
+          韓國 SISA｜IFBC 雙證書</p>
+        </div>
+        <div style="padding: 20px; background: #fafafa; border-radius: 12px; border: 1px solid #f5ebe6;">
+         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <svg width="24" height="24" viewbox="0 0 24 24" fill="none"><path d="M21.5 2v6h-6M2.5 22v-6h6" stroke="#d4a5a5" stroke-width="1.5" /> <path d="M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" stroke="#d4a5a5" stroke-width="1.5" />
+          </svg>
+          <h4 style="font-size: 15px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">售後支援</h4>
+         </div>
+         <p style="color: #a68a8a; line-height: 1.6; font-size: 14px; margin: 0;">課後提供復修、永久線上支援<br>
+          並提供優惠價予學員購買產品</p>
+        </div>
+       </div>
+       <div style="margin-top: 32px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;"><a href="https://instagram.com/simplybrowshk" target="_blank" rel="noopener noreferrer" style="padding: 14px 32px; background: #e6c9c9; color: #8b6b6b; text-decoration: none; border-radius: 8px; font-size: 15px; font-weight: 500; letter-spacing: 1px;">Instagram 查詢課程</a> <a href="https://wa.me/85263665912" target="_blank" rel="noopener noreferrer" style="padding: 14px 32px; background: #e6c9c9; color: #8b6b6b; text-decoration: none; border-radius: 8px; font-size: 15px; font-weight: 500; letter-spacing: 1px;">WhatsApp 查詢課程</a>
+       </div>
+      </div>
+     </div>
+     <div class="card">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">其他課程</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+       <div style="position: relative; height: 320px; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #f5e6e8 0%, #e8d5d7 50%, #f5e6e8 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(212, 165, 165, 0.15);">
+        <div style="position: absolute; top: 20px; right: 20px; width: 80px; height: 80px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); filter: blur(20px);"></div>
+        <div style="position: absolute; bottom: 30px; left: 30px; width: 60px; height: 60px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); filter: blur(15px);"></div>
+        <div style="position: relative; z-index: 1; text-align: center; padding: 32px;">
+         <div style="width: 50px; height: 2px; background: linear-gradient(90deg, transparent, #d4a5a5, transparent); margin: 0 auto 24px;"></div>
+         <h3 style="font-size: 26px; font-weight: 500; color: #8b6b6b; margin: 0 0 20px 0; letter-spacing: 3px; line-height: 1.4;">機器霧眉<br>
+          單科班</h3>
+         <div style="display: inline-block; padding: 10px 24px; background: rgba(255, 255, 255, 0.6); border-radius: 30px; margin-bottom: 12px;">
+          <p style="font-size: 14px; color: #a68a8a; margin: 0; letter-spacing: 2px; font-weight: 500;">March</p>
+         </div>
+         <p style="font-size: 18px; color: #8b6b6b; margin: 0; letter-spacing: 2px; font-weight: 400;">Coming Soon</p>
+        </div>
+       </div>
+       <div style="position: relative; height: 320px; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #f5e6e8 0%, #e8d5d7 50%, #f5e6e8 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(212, 165, 165, 0.15);">
+        <div style="position: absolute; top: 30px; left: 30px; width: 70px; height: 70px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); filter: blur(18px);"></div>
+        <div style="position: absolute; bottom: 20px; right: 20px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); filter: blur(22px);"></div>
+        <div style="position: relative; z-index: 1; text-align: center; padding: 32px;">
+         <div style="width: 50px; height: 2px; background: linear-gradient(90deg, transparent, #d4a5a5, transparent); margin: 0 auto 24px;"></div>
+         <h3 style="font-size: 26px; font-weight: 500; color: #8b6b6b; margin: 0 0 20px 0; letter-spacing: 3px; line-height: 1.4;">唇色矯正<br>
+          單科班</h3>
+         <div style="display: inline-block; padding: 10px 24px; background: rgba(255, 255, 255, 0.6); border-radius: 30px; margin-bottom: 12px;">
+          <p style="font-size: 14px; color: #a68a8a; margin: 0; letter-spacing: 2px; font-weight: 500;">June</p>
+         </div>
+         <p style="font-size: 18px; color: #8b6b6b; margin: 0; letter-spacing: 2px; font-weight: 400;">Coming Soon</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Semi-permanent Page -->
+    <div id="semipermanent" class="page-content">
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">服務介紹</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="margin-bottom: 32px;">
+       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div style="width: 4px; height: 28px; background: #d4a5a5; border-radius: 2px;"></div>
+        <h3 style="font-size: 20px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 1px;">眉毛項目</h3>
+       </div>
+       <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0 0 24px 0;">根據您的臉型、五官比例及個人氣質，提供專業眉型設計服務。我們採用不同技術，打造最適合您的眉型風格。</p>
+       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 32px;">
+        <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px; border: 1px solid #f5ebe6;">
+         <h4 style="font-size: 18px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">機器刷霧眉</h4>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0 0 16px 0;">自然柔和的霧面效果，適合所有膚質</p>
+         <div style="display: grid; gap: 12px;">
+          <div style="display: flex; gap: 12px; align-items: flex-start;">
+           <div style="min-width: 6px; width: 6px; height: 6px; background: #c9a0a0; border-radius: 50%; flex-shrink: 0; margin-top: 8px;"></div>
+           <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0;"><strong style="color: #8b6b6b;">維持時間：</strong>約 2 - 3 年</p>
+          </div>
+         </div>
+        </div>
+        <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px; border: 1px solid #f5ebe6;">
+         <h4 style="font-size: 18px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">仿真飄眉</h4>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0 0 16px 0;">模擬毛流線條，立體自然</p>
+         <div style="display: grid; gap: 12px;">
+          <div style="display: flex; gap: 12px; align-items: flex-start;">
+           <div style="min-width: 6px; width: 6px; height: 6px; background: #d4a5a5; border-radius: 50%; flex-shrink: 0; margin-top: 8px;"></div>
+           <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0;"><strong style="color: #8b6b6b;">維持時間：</strong>約 1 - 2 年</p>
+          </div>
+         </div>
+        </div>
+       </div>
+       <div style="margin-bottom: 24px;">
+        <div style="display: grid; gap: 12px;">
+         <div style="display: flex; gap: 14px; align-items: flex-start;">
+          <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">上色均勻持久，色料安全後期不會變藍變紅</p>
+         </div>
+         <div style="display: flex; gap: 14px; align-items: flex-start;">
+          <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">修復期短，日常護理簡單方便</p>
+         </div>
+         <div style="display: flex; gap: 14px; align-items: flex-start;">
+          <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">適合各種膚質與眉毛狀況，包括眉毛稀疏者</p>
+         </div>
+         <div style="display: flex; gap: 14px; align-items: flex-start;">
+          <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">使用德國、美國進口頂級天然色料，安全無副作用</p>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div style="margin-bottom: 32px;">
+       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div style="width: 4px; height: 28px; background: #d4a5a5; border-radius: 2px;"></div>
+        <h3 style="font-size: 20px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 1px;">眼線項目</h3>
+       </div>
+       <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0 0 20px 0;">專業美瞳線設計，自然放大雙眼，讓眼睛更有神，即使素顏也能擁有明亮雙眼。</p>
+       <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px; border: 1px solid #f5ebe6; margin-bottom: 20px;">
+        <h4 style="font-size: 18px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">隱形美瞳線</h4>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0 0 12px 0;">貼近睫毛根部，增加雙眼深邃感</p>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+         <div style="min-width: 6px; width: 6px; height: 6px; background: #c9a0a0; border-radius: 50%; flex-shrink: 0; margin-top: 8px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;"><strong style="color: #8b6b6b;">維持時間：</strong>約 2 - 3 年</p>
+        </div>
+       </div>
+       <div style="display: grid; gap: 8px;">
+        <div style="display: flex; gap: 14px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">根據眼型設計最適合的眼線風格</p>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">自然放大雙眼，素顏也有神</p>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">精準操作技術，自然後期不暈染</p>
+        </div>
+       </div>
+      </div>
+      <div>
+       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div style="width: 4px; height: 28px; background: #d4a5a5; border-radius: 2px;"></div>
+        <h3 style="font-size: 20px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 1px;">唇部項目</h3>
+       </div>
+       <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0 0 20px 0;">專業唇部半永久化妝，改善唇色暗沉、唇形不對稱問題，打造水潤飽滿的美麗雙唇，提升整體氣色。</p>
+       <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px; border: 1px solid #f5ebe6; margin-bottom: 20px;">
+        <h4 style="font-size: 18px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">低飽和霧唇</h4>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0 0 16px 0;">提升氣色，改善唇色暗沉</p>
+        <div style="display: grid; gap: 12px;">
+         <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="min-width: 6px; width: 6px; height: 6px; background: #c9a0a0; border-radius: 50%; flex-shrink: 0; margin-top: 8px;"></div>
+          <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0;"><strong style="color: #8b6b6b;">維持時間：</strong>約 2 - 3 年</p>
+         </div>
+        </div>
+       </div>
+       <div style="display: grid; gap: 12px;">
+        <div style="display: flex; gap: 14px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">專業唇型設計，打造專屬唇形</p>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">改善唇色暗沉、唇形不對稱問題</p>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start;">
+         <div style="min-width: 12px; width: 12px; height: 12px; background: #f5d4d4; transform: rotate(45deg); flex-shrink: 0; margin-top: 6px;"></div>
+         <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">讓唇部看起來更飽滿更有光澤</p>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">常見問題 FAQ</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 20px;">
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">半永久化妝可以維持多久？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">一般約 2-3 年，維持時間會因個人膚質、新陳代謝、生活習慣而有所不同。建議每年進行一次補色，以保持最佳效果。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">需要多久才能完全恢復？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">一般術後 4-7 天會有輕微結痂，完整上色效果需要 28 天（皮膚代謝週期）才能呈現。建議在首次操作後 2-3 個月進行補色。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">半永久化妝安全嗎？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">我們使用國際認證的安全色料，所有工具均採用一次性獨立包裝及嚴格消毒。操作環境符合衛生標準，過程安全可靠。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">什麼人不適合做半永久化妝？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">疤痕性體質人士、孕婦、哺乳期婦女、糖尿病、心臟病、高血壓患者，以及正在服用抗凝血藥物者不建議進行半永久化妝。如有疑問，請先諮詢醫生意見。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">可以自己選擇顏色和形狀嗎？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">當然可以！我們會在操作前進行詳細諮詢，根據您的臉型、膚色、五官比例及個人喜好，共同設計最適合您的眉型、眼線或唇形。您可以參考喜歡的風格圖片，我們會為您量身打造。</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="card" style="margin-bottom: 48px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">術後保養</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 14px;">
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">盡量保持操作位置乾燥，清臉時請輕柔清潔，不要過度揉搓</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">每天 2-3 次薄塗專用修復膏，保持操作位置濕潤</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">修復期間避免進行劇烈運動、游泳、桑拿、溫泉</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">結痂期間會痕癢，盡量不要用手抓痕，讓它自然脫落</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">避免使用含酒精或刺激性的保養品於操作位置</p>
+       </div>
+      </div>
+     </div>
+     <div class="card">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">作品展示</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div><!-- Works Carousel -->
+      <div style="position: relative; margin-bottom: 24px; max-width: 480px; margin-left: auto; margin-right: auto;">
+       <div id="worksCarousel" style="width: 100%; aspect-ratio: 1/1; overflow: hidden; border-radius: 12px; position: relative; background: #f5f5f5;">
+        <div id="worksCarouselTrack" style="display: flex; transition: transform 0.4s ease; height: 100%;"><img src="https://i.ibb.co/rRGc84V2/IMG-0724.jpg" alt="作品 1" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/5gM3YqSD/IMG-0725.jpg" alt="作品 2" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/qLzDQXfX/IMG-9989.jpg" alt="作品 3" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/W43DqBjX/IMG-9990.jpg" alt="作品 4" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/3m5rYF8w/IMG-9991.jpg" alt="作品 5" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/WWMjH3XC/IMG-9986.jpg" alt="作品 6" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+        </div>
+       </div><!-- Navigation Buttons --> <button id="worksPrevBtn" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.9)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)';">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#8b6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" />
+        </svg></button> <button id="worksNextBtn" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.9)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)';">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#8b6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" />
+        </svg></button> <!-- Dots Indicator -->
+       <div id="worksDotsContainer" style="display: flex; justify-content: center; gap: 8px; margin-top: 16px;">
+        <div class="works-carousel-dot active" data-index="0" style="width: 8px; height: 8px; border-radius: 50%; background: #d4a5a5; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="works-carousel-dot" data-index="1" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="works-carousel-dot" data-index="2" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="works-carousel-dot" data-index="3" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="works-carousel-dot" data-index="4" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="works-carousel-dot" data-index="5" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Removal Page -->
+    <div id="removal" class="page-content">
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">無創除色</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div><!-- Image Carousel -->
+      <div style="position: relative; margin-bottom: 24px; max-width: 480px; margin-left: auto; margin-right: auto;">
+       <div id="removalCarousel" style="width: 100%; aspect-ratio: 1/1; overflow: hidden; border-radius: 12px; position: relative; background: #f5f5f5;">
+        <div id="removalCarouselTrack" style="display: flex; transition: transform 0.4s ease; height: 100%;"><img src="https://i.ibb.co/ks4zKcfF/Beige-Minimalist-Beauty-Quote-Instagram-Post.png" alt="無創除色 1" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/9Qtvhdz/Beige-Minimalist-Beauty-Quote-Instagram-Post.png" alt="無創除色 2" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/WvcyrzG7/777-EB4-D7-731-D-4-E0-A-BFD7-77-E2-B0-EED2-F0.png" alt="無創除色 3" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/zh1t8j3M/240-AEDC4-8-EBD-49-AE-9723-9-A1711-B78755.png" alt="無創除色 4" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+        </div>
+       </div><!-- Navigation Buttons --> <button id="removalPrevBtn" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.9)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)';">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#8b6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" />
+        </svg></button> <button id="removalNextBtn" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.9)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)';">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#8b6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" />
+        </svg></button> <!-- Dots Indicator -->
+       <div id="removalDotsContainer" style="display: flex; justify-content: center; gap: 8px; margin-top: 16px;">
+        <div class="removal-carousel-dot active" data-index="0" style="width: 8px; height: 8px; border-radius: 50%; background: #d4a5a5; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="removal-carousel-dot" data-index="1" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="removal-carousel-dot" data-index="2" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="removal-carousel-dot" data-index="3" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+       </div>
+      </div>
+      <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0 0 12px 0; text-align: center;">採用最新無創技術，安全有效淡化不理想的半永久化妝</p>
+      <p style="color: #8b6b6b; line-height: 1.8; font-size: 15px; margin: 0; text-align: center; font-weight: 500;">（療程全由持有英國 ITEC Level 4 激光資格的治療師操作）</p>
+     </div>
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">常見問題 FAQ</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 20px;">
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">無創除色會痛嗎？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">在無創除色進行前我們會為客人敷上止痛膏，過程只會有輕微的感覺和溫熱感。相比傳統激光除色，無創技術更加溫和，不會對皮膚造成傷害。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">需要做幾次才能完全除色？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">次數因人而異，取決於原色深淺、色料類型和個人代謝能力。一般需要約 2-4 次，每次間隔約 4-6 週。我們會先進行專業評估，為您制定個性化方案。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">除色後會留疤嗎？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">無創除色技術不會留疤。我們採用的是溫和的萃取方式，不會破壞皮膚組織。只要按照術後護理指引照顧，皮膚會自然恢復至健康狀態。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">除色後多久可以重新上色？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">建議在完成除色療程後，等待約 4-6 週讓皮膚完全恢復，屆時我們為您進行皮膚評估，確認適合重新上色後，才會進行新的半永久化妝服務。</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="card">
+      <h3 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">術後保養</h3>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 16px;">
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">一星期內避免進行高溫運動，如高能量美容儀器、汗蒸、桑拿、曬太陽，游泳等。</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">無創除色後當天可正常洗水，但不要使用過熱的水</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">兩星期內必須要做好防曬，防止除色部位出現色素沉澱問題</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">無創除色後隔天即可正常化妝</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">除色後深層色素會提取至表皮層變深色，屬正常現象，約一星期後顏色會逐漸變淡，慢慢代謝</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Lip Page -->
+    <div id="lip" class="page-content">
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">唇色還原</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div><!-- Image Carousel -->
+      <div style="position: relative; margin-bottom: 24px; max-width: 480px; margin-left: auto; margin-right: auto;">
+       <div id="lipCarousel" style="width: 100%; aspect-ratio: 1/1; overflow: hidden; border-radius: 12px; position: relative; background: #f5f5f5;">
+        <div id="lipCarouselTrack" style="display: flex; transition: transform 0.4s ease; height: 100%;"><img src="https://i.ibb.co/nsG1bG3g/Beige-Minimalist-Beauty-Care-Lips-Instagram-Post.png" alt="唇色還原 1" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/nNQCW9hv/Beige-Minimalist-Beauty-Care-Lips-Instagram-Post.png" alt="唇色還原 2" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';"> <img src="https://i.ibb.co/fzL3ctPZ/Beige-Minimalist-Beauty-Care-Lips-Instagram-Post.png" alt="唇色還原 3" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+        </div>
+       </div><!-- Navigation Buttons --> <button id="lipPrevBtn" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.9)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)';">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#8b6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6" />
+        </svg></button> <button id="lipNextBtn" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.2)';" onmouseout="this.style.background='rgba(255,255,255,0.9)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)';">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="#8b6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6" />
+        </svg></button> <!-- Dots Indicator -->
+       <div id="lipDotsContainer" style="display: flex; justify-content: center; gap: 8px; margin-top: 16px;">
+        <div class="lip-carousel-dot active" data-index="0" style="width: 8px; height: 8px; border-radius: 50%; background: #d4a5a5; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="lip-carousel-dot" data-index="1" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+        <div class="lip-carousel-dot" data-index="2" style="width: 8px; height: 8px; border-radius: 50%; background: #e8d5d7; cursor: pointer; transition: all 0.3s ease;"></div>
+       </div>
+      </div>
+      <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0; text-align: center;">針對唇色暗沉、唇紋明顯等問題，恢復自然水潤唇色</p>
+     </div>
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">常見問題 FAQ</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 20px;">
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">唇色還原會痛嗎？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">療程進行前我們會為客人敷上專業止痛膏，過程中只會有輕微感覺。我們會根據您的耐痛度調整操作手法，確保整個療程舒適安全。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">唇色還原可以維持多久？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">效果約維持 2-3 年，具體時間因個人代謝速度、生活習慣而異，定期保養和防曬可延長效果持久度。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">唇色還原會顯得不自然嗎？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">完全不會，唇色還原屬於療法操作，採用天然酵素精華淡化唇部𥚃的黑色素，還原原本唇色，不會使用紋繡色料。</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="card">
+      <h3 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">術後保養</h3>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 16px;">
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">完成療程後 3 小時內不要碰水，3 小時後碰水時請盡量不要過度揉擦唇部</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">完成後 3-5 天早晚需要使用修復精華，保持唇部濕潤</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">進食前後，請使用濕棉花 / 濕紙巾（不含酒精）清潔唇部</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">完成後一星期內，避免進食辛辣、海鮮，避免刺激唇部</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Lashes Page -->
+    <div id="lashes" class="page-content">
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">服務介紹</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0 0 24px 0;">角蛋白美睫是一種深層滋養睫毛的護理療程，使用富含角蛋白的滋養配方，讓您的睫毛自然捲翹、濃密纖長，同時獲得深層滋養和修護。</p>
+      <div style="display: grid; gap: 20px; margin-bottom: 32px;">
+       <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px; border: 1px solid #f5ebe6;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+         <div style="width: 36px; height: 36px; border-radius: 50%; background: #d4a5a5; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+          1
+         </div>
+         <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">天然成分配方</h4>
+        </div>
+        <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0 0 0 48px;">使用角蛋白滋養配方，富含天然植物精華，溫和不刺激，適合敏感眼部肌膚</p>
+       </div>
+       <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px; border: 1px solid #f5ebe6;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+         <div style="width: 36px; height: 36px; border-radius: 50%; background: #d4a5a5; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+          2
+         </div>
+         <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">深層滋養修護</h4>
+        </div>
+        <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0 0 0 48px;">深層滋養睫毛，補充角蛋白營養，強韌睫毛根部，改善睫毛健康狀態，讓睫毛更加濃密有彈性</p>
+       </div>
+       <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px; border: 1px solid #f5ebe6;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+         <div style="width: 36px; height: 36px; border-radius: 50%; background: #d4a5a5; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+          3
+         </div>
+         <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">自然捲翹效果</h4>
+        </div>
+        <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0 0 0 48px;">打造自然向上的捲翹弧度，放大雙眼效果，無需每天使用睫毛夾或塗抹睫毛膏，素顏也能擁有迷人電眼</p>
+       </div>
+       <div style="padding: 24px; background: linear-gradient(135deg, #faf5f5 0%, #ffffff 100%); border-radius: 12px; border: 1px solid #f5ebe6;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+         <div style="width: 36px; height: 36px; border-radius: 50%; background: #d4a5a5; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+          4
+         </div>
+         <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0; letter-spacing: 0.5px;">持久美麗</h4>
+        </div>
+        <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0 0 0 48px;">效果美麗持久自然，可維持 6-8 週，讓您長時間享受捲翹濃密的美睫效果</p>
+       </div>
+      </div>
+      <div style="display: grid; gap: 14px;">
+       <h3 style="font-size: 19px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 1px;">適合對象</h3>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">睫毛稀疏、細軟、不夠濃密的人士</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">睫毛下垂、缺乏捲翹度的人士</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">希望簡化日常化妝步驟的人士</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">想要改善睫毛健康狀態的人士</p>
+       </div>
+      </div>
+     </div>
+     <div class="card" style="margin-bottom: 24px;">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">常見問題 FAQ</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 20px;">
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">角蛋白美睫可以維持多久？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">一般可維持約 6-8 星期，具體時間因個人睫毛生長週期和日常護理習慣而異。建議定期進行保養以保持最佳效果。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">角蛋白美睫會傷害自己的睫毛嗎？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">不會。角蛋白美睫使用的是滋養配方，富含角蛋白營養成分，不僅不會傷害睫毛，反而能深層滋養和強韌睫毛，改善睫毛健康。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">做完角蛋白美睫後可以化妝嗎？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">可以。建議在完成療程後 24 小時內避免接觸水份和使用油性產品，之後即可正常化妝。使用溫和的卸妝產品可以延長美睫效果。</p>
+         </div>
+        </div>
+       </div>
+       <div style="padding: 24px; background: #fafafa; border-radius: 12px;">
+        <div style="display: flex; gap: 16px; align-items: flex-start;">
+         <div style="min-width: 30px; width: 30px; height: 30px; border-radius: 50%; background: #c9a0a0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><span style="color: white; font-size: 16px; font-weight: 700;">Q</span>
+         </div>
+         <div style="flex: 1;">
+          <h4 style="font-size: 16px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">角蛋白美睫的過程會痛嗎？</h4>
+          <p style="color: #a68a8a; line-height: 1.8; font-size: 14px; margin: 0;">完全不會痛。整個過程非常舒適放鬆，您只需要閉上眼睛享受療程即可。許多客人甚至會在過程中放鬆入睡。</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="card">
+      <h2 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">術後保養</h2>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 16px;">
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">完成療程後 24 小時內避免接觸水份，讓定型效果更持久</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">避免使用含油性成分的卸妝產品和護膚品於眼部，以免影響持久度</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">睡覺時盡量避免趴睡或側睡壓到睫毛，保持睫毛捲翹弧度</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">避免用手揉搓眼部或過度拉扯睫毛</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">可每天使用睫毛滋養液，加強睫毛護理，延長美睫效果</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">避免長時間處於高溫環境（如桑拿、蒸氣浴），以保持最佳效果</p>
+       </div>
+       <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="min-width: 12px; width: 12px; height: 12px; background: #f8d5d5; transform: rotate(45deg); flex-shrink: 0; margin-top: 8px;"></div>
+        <p style="color: #a68a8a; line-height: 1.8; font-size: 15px; margin: 0;">建議每 6-8 週進行一次保養，維持睫毛最佳狀態</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- About Page -->
+    <div id="about" class="page-content">
+     <div class="card" style="margin-bottom: 24px;">
+      <h3 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">聯絡資訊</h3>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: grid; gap: 20px;">
+       <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="min-width: 48px; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #f5ebe6 0%, #faf5f5 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+         <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="#d4a5a5" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+         </svg>
+        </div>
+        <div style="flex: 1;">
+         <h4 style="font-size: 15px; font-weight: 500; color: #8b6b6b; margin: 0 0 4px 0; letter-spacing: 0.5px;">Instagram</h4><a href="https://instagram.com/simplybrowshk" target="_blank" rel="noopener noreferrer" style="color: #d4a5a5; text-decoration: none; font-size: 14px; letter-spacing: 0.5px;">@simplybrowshk</a>
+        </div>
+       </div>
+       <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="min-width: 48px; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #f5ebe6 0%, #faf5f5 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+         <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="#d4a5a5" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+         </svg>
+        </div>
+        <div style="flex: 1;">
+         <h4 style="font-size: 15px; font-weight: 500; color: #8b6b6b; margin: 0 0 4px 0; letter-spacing: 0.5px;">WhatsApp</h4><a href="https://wa.me/85263665912" target="_blank" rel="noopener noreferrer" style="color: #d4a5a5; text-decoration: none; font-size: 14px; letter-spacing: 0.5px;">+852 6366 5912</a>
+        </div>
+       </div>
+       <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="min-width: 48px; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #f5ebe6 0%, #faf5f5 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+         <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="#d4a5a5" stroke-width="2"><circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" />
+         </svg>
+        </div>
+        <div style="flex: 1;">
+         <h4 style="font-size: 15px; font-weight: 500; color: #8b6b6b; margin: 0 0 4px 0; letter-spacing: 0.5px;">營業時間</h4>
+         <p style="color: #a68a8a; font-size: 14px; margin: 0; letter-spacing: 0.5px; line-height: 1.6;">星期一至日：11:00 - 20:00<br>
+          （預約制，請提前聯絡預約）</p>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="card">
+      <h3 style="font-size: 24px; font-weight: 500; color: #8b6b6b; margin: 0 0 16px 0; letter-spacing: 2px;">工作室位置</h3>
+      <div style="width: 100%; height: 1px; background: #f5d4d4; margin-bottom: 24px;"></div>
+      <div style="display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px;">
+       <div style="min-width: 48px; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #f5ebe6 0%, #faf5f5 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="#d4a5a5" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /> <circle cx="12" cy="10" r="3" />
+        </svg>
+       </div>
+       <div style="flex: 1;">
+        <h4 style="font-size: 15px; font-weight: 500; color: #8b6b6b; margin: 0 0 8px 0; letter-spacing: 0.5px;">地址</h4>
+        <p style="color: #a68a8a; font-size: 14px; margin: 0 0 12px 0; line-height: 1.7; letter-spacing: 0.3px;">香港九龍荔枝角區</p>
+        <p style="color: #a68a8a; font-size: 13px; margin: 0; line-height: 1.6; letter-spacing: 0.3px;">* 具體地址將於預約確認後提供<br>
+         * 工作室位於私密獨立空間，確保您的隱私與舒適</p>
+       </div>
+      </div>
+      <div style="padding: 20px; background: #fafafa; border-radius: 12px; border-left: 3px solid #d4a5a5;">
+       <h4 style="font-size: 15px; font-weight: 500; color: #8b6b6b; margin: 0 0 12px 0; letter-spacing: 0.5px;">交通指引</h4>
+       <div style="display: grid; gap: 10px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+         <div style="min-width: 6px; width: 6px; height: 6px; background: #d4a5a5; border-radius: 50%; flex-shrink: 0; margin-top: 8px;"></div>
+         <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0;">港鐵荔枝角站 D2 出口步行約 2 分鐘</p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+         <div style="min-width: 6px; width: 6px; height: 6px; background: #d4a5a5; border-radius: 50%; flex-shrink: 0; margin-top: 8px;"></div>
+         <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0;">商場 D2 Place Two 對面</p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+         <div style="min-width: 6px; width: 6px; height: 6px; background: #d4a5a5; border-radius: 50%; flex-shrink: 0; margin-top: 8px;"></div>
+         <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0;">多條巴士及小巴路線直達</p>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+         <div style="min-width: 6px; width: 6px; height: 6px; background: #d4a5a5; border-radius: 50%; flex-shrink: 0; margin-top: 8px;"></div>
+         <p style="color: #a68a8a; line-height: 1.7; font-size: 14px; margin: 0;">附近設有收費停車場</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+    // Tab switching functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const tabButtons = document.querySelectorAll('.tab-button');
+      const pageContents = document.querySelectorAll('.page-content');
+      
+      tabButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const targetPage = this.getAttribute('data-page');
+          
+          // Remove active class from all buttons and pages
+          tabButtons.forEach(btn => btn.classList.remove('active'));
+          pageContents.forEach(page => page.classList.remove('active'));
+          
+          // Add active class to clicked button and corresponding page
+          this.classList.add('active');
+          document.getElementById(targetPage).classList.add('active');
+        });
+      });
+
+      // Courses Carousel
+      let coursesCurrentIndex = 0;
+      const coursesTrack = document.getElementById('coursesCarouselTrack');
+      const coursesDots = document.querySelectorAll('.courses-carousel-dot');
+      const coursesTotalSlides = 6;
+
+      function coursesUpdateCarousel() {
+        coursesTrack.style.transform = `translateX(-${coursesCurrentIndex * 100}%)`;
+        coursesDots.forEach((dot, index) => {
+          if (index === coursesCurrentIndex) {
+            dot.classList.add('active');
+            dot.style.background = '#d4a5a5';
+          } else {
+            dot.classList.remove('active');
+            dot.style.background = '#e8d5d7';
+          }
+        });
+      }
+
+      document.getElementById('coursesPrevBtn').addEventListener('click', () => {
+        coursesCurrentIndex = (coursesCurrentIndex - 1 + coursesTotalSlides) % coursesTotalSlides;
+        coursesUpdateCarousel();
+      });
+
+      document.getElementById('coursesNextBtn').addEventListener('click', () => {
+        coursesCurrentIndex = (coursesCurrentIndex + 1) % coursesTotalSlides;
+        coursesUpdateCarousel();
+      });
+
+      coursesDots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+          coursesCurrentIndex = index;
+          coursesUpdateCarousel();
+        });
+      });
+
+      // Works Carousel
+      let worksCurrentIndex = 0;
+      const worksTrack = document.getElementById('worksCarouselTrack');
+      const worksDots = document.querySelectorAll('.works-carousel-dot');
+      const worksTotalSlides = 6;
+
+      function worksUpdateCarousel() {
+        worksTrack.style.transform = `translateX(-${worksCurrentIndex * 100}%)`;
+        worksDots.forEach((dot, index) => {
+          if (index === worksCurrentIndex) {
+            dot.classList.add('active');
+            dot.style.background = '#d4a5a5';
+          } else {
+            dot.classList.remove('active');
+            dot.style.background = '#e8d5d7';
+          }
+        });
+      }
+
+      document.getElementById('worksPrevBtn').addEventListener('click', () => {
+        worksCurrentIndex = (worksCurrentIndex - 1 + worksTotalSlides) % worksTotalSlides;
+        worksUpdateCarousel();
+      });
+
+      document.getElementById('worksNextBtn').addEventListener('click', () => {
+        worksCurrentIndex = (worksCurrentIndex + 1) % worksTotalSlides;
+        worksUpdateCarousel();
+      });
+
+      worksDots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+          worksCurrentIndex = index;
+          worksUpdateCarousel();
+        });
+      });
+
+      // Removal Carousel
+      let removalCurrentIndex = 0;
+      const removalTrack = document.getElementById('removalCarouselTrack');
+      const removalDots = document.querySelectorAll('.removal-carousel-dot');
+      const removalTotalSlides = 4;
+
+      function removalUpdateCarousel() {
+        removalTrack.style.transform = `translateX(-${removalCurrentIndex * 100}%)`;
+        removalDots.forEach((dot, index) => {
+          if (index === removalCurrentIndex) {
+            dot.classList.add('active');
+            dot.style.background = '#d4a5a5';
+          } else {
+            dot.classList.remove('active');
+            dot.style.background = '#e8d5d7';
+          }
+        });
+      }
+
+      document.getElementById('removalPrevBtn').addEventListener('click', () => {
+        removalCurrentIndex = (removalCurrentIndex - 1 + removalTotalSlides) % removalTotalSlides;
+        removalUpdateCarousel();
+      });
+
+      document.getElementById('removalNextBtn').addEventListener('click', () => {
+        removalCurrentIndex = (removalCurrentIndex + 1) % removalTotalSlides;
+        removalUpdateCarousel();
+      });
+
+      removalDots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+          removalCurrentIndex = index;
+          removalUpdateCarousel();
+        });
+      });
+
+      // Lip Carousel
+      let lipCurrentIndex = 0;
+      const lipTrack = document.getElementById('lipCarouselTrack');
+      const lipDots = document.querySelectorAll('.lip-carousel-dot');
+      const lipTotalSlides = 3;
+
+      function lipUpdateCarousel() {
+        lipTrack.style.transform = `translateX(-${lipCurrentIndex * 100}%)`;
+        lipDots.forEach((dot, index) => {
+          if (index === lipCurrentIndex) {
+            dot.classList.add('active');
+            dot.style.background = '#d4a5a5';
+          } else {
+            dot.classList.remove('active');
+            dot.style.background = '#e8d5d7';
+          }
+        });
+      }
+
+      document.getElementById('lipPrevBtn').addEventListener('click', () => {
+        lipCurrentIndex = (lipCurrentIndex - 1 + lipTotalSlides) % lipTotalSlides;
+        lipUpdateCarousel();
+      });
+
+      document.getElementById('lipNextBtn').addEventListener('click', () => {
+        lipCurrentIndex = (lipCurrentIndex + 1) % lipTotalSlides;
+        lipUpdateCarousel();
+      });
+
+      lipDots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+          lipCurrentIndex = index;
+          lipUpdateCarousel();
+        });
+      });
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9beeb10c30c308e5',t:'MTc2ODU3NzgyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
